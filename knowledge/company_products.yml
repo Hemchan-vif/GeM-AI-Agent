@@ -1,0 +1,90 @@
+version: 1
+company: MaxEye Technologies
+source_policy: "Add only capabilities verified in current first-party pages or authorized company brochures."
+source_index:
+  - https://maxeyetech.com/
+products:
+  - id: navikeye_gnss_simulator
+    name: NavikEye GNSS Simulator
+    category: GNSS simulation
+    verified_capabilities: []
+    verification_status: needs_source_review
+    source_urls: [https://maxeyetech.com/]
+  - id: mbcs_12c_battery_cell_simulator
+    name: MBCS-12C Battery Cell Simulator
+    category: battery cell simulation
+    verified_capabilities: []
+    verification_status: needs_source_review
+    source_urls: [https://maxeyetech.com/]
+  - id: mwt_200_cellular_network_emulator
+    name: MWT-200 Cellular Network Emulator
+    category: cellular network emulation
+    verified_capabilities: []
+    verification_status: needs_source_review
+    source_urls: [https://maxeyetech.com/]
+  - id: scs_100_smart_charging_simulator
+    name: SCS-100 Smart Charging Simulator
+    category: smart charging simulation
+    verified_capabilities: []
+    verification_status: needs_source_review
+    source_urls: [https://maxeyetech.com/]
+  - id: mx_ev_suite
+    name: MX EV Suite
+    category: EV testing
+    verified_capabilities: []
+    verification_status: needs_source_review
+    source_urls: [https://maxeyetech.com/]
+  - id: ast_1000
+    name: AST-1000
+    category: test equipment
+    verified_capabilities: []
+    verification_status: needs_source_review
+    source_urls: [https://maxeyetech.com/]
+  - id: wireless_measurement_suites
+    name: Wireless Measurement Suites
+    category: wireless measurement
+    verified_capabilities: []
+    verification_status: needs_source_review
+    source_urls: [https://maxeyetech.com/]
+  - id: digital_broadcast_test_products
+    name: Digital Broadcast Test Products
+    category: broadcast testing
+    verified_capabilities: []
+    verification_status: needs_source_review
+    source_urls: [https://maxeyetech.com/]
+  - id: automotive_infotainment_testing
+    name: Automotive and Infotainment Testing
+    category: automotive testing
+    verified_capabilities: []
+    verification_status: needs_source_review
+    source_urls: [https://maxeyetech.com/]
+  - id: telematics_testing
+    name: Telematics Testing
+    category: automotive testing
+    verified_capabilities: []
+    verification_status: needs_source_review
+    source_urls: [https://maxeyetech.com/]
+  - id: bms_mcu_inverter_testing
+    name: BMS, MCU and Inverter Testing
+    category: EV component testing
+    verified_capabilities: []
+    verification_status: needs_source_review
+    source_urls: [https://maxeyetech.com/]
+  - id: labview_teststand_consulting
+    name: LabVIEW and TestStand Consulting
+    category: engineering consulting
+    verified_capabilities: []
+    verification_status: needs_source_review
+    source_urls: [https://maxeyetech.com/]
+  - id: signal_processing_communication
+    name: Signal Processing and Communication
+    category: engineering services
+    verified_capabilities: []
+    verification_status: needs_source_review
+    source_urls: [https://maxeyetech.com/]
+  - id: rf_test_measurement
+    name: RF Test and Measurement
+    category: RF testing
+    verified_capabilities: []
+    verification_status: needs_source_review
+    source_urls: [https://maxeyetech.com/]

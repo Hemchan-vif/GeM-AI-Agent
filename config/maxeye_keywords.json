@@ -1,0 +1,161 @@
+{
+  "version": 1,
+  "company": "MaxEye Technologies",
+  "groups": [
+    {
+      "id": "gnss_simulation",
+      "name": "NavikEye GNSS & Satellite Navigation Simulation",
+      "description": "Multi-constellation GNSS simulator, GPS GLONASS Galileo BeiDou NavIC IRNSS RF signal generator, receiver testing, trajectory and multipath simulation, HIL navigation validation",
+      "keywords": [
+        "GNSS Simulator",
+        "GPS Simulator",
+        "Satellite Navigation Simulator",
+        "Navigation Signal Generator",
+        "Multi-Constellation GNSS",
+        "Multi-Frequency GNSS",
+        "NavIC Simulator",
+        "IRNSS Simulator",
+        "GNSS Receiver Testing",
+        "GNSS HIL Testing",
+        "Multipath Simulation",
+        "Trajectory Simulation"
+      ],
+      "synonyms": [
+        "satnav simulator",
+        "global navigation satellite system simulator",
+        "positioning navigation timing simulator",
+        "pnt simulator",
+        "gps signal simulator"
+      ]
+    },
+    {
+      "id": "battery_bms_simulation",
+      "name": "MBCS-12C Battery Cell & BMS Simulation",
+      "description": "Battery cell simulator, programmable battery emulator, BMS hardware in the loop testing, cell voltage and temperature emulation, state of charge and state of health validation, lithium ion battery test bench",
+      "keywords": [
+        "Battery Cell Simulator",
+        "Battery Emulator",
+        "Battery Simulation System",
+        "Battery Test System",
+        "Battery Cell Emulation",
+        "Battery Pack Simulator",
+        "BMS Test System",
+        "Battery Management System Testing",
+        "BMS HIL Testing",
+        "SOC Testing",
+        "SOH Testing",
+        "Battery Fault Injection"
+      ],
+      "synonyms": [
+        "cell voltage emulator",
+        "battery hardware in loop",
+        "bms validation bench",
+        "li-ion cell simulator"
+      ]
+    },
+    {
+      "id": "ev_charging_simulation",
+      "name": "SCS-100 Smart Charging & MX EV Suite",
+      "description": "EV charging simulator, EVSE protocol conformance tester, EVCC SECC communication testing, AC DC fast charging validation, V2G bidirectional charging, electric vehicle powertrain and motor HIL simulation",
+      "keywords": [
+        "EV Charging Simulator",
+        "EVSE Simulator",
+        "Smart Charging Simulator",
+        "EV Charging Protocol Tester",
+        "EVCC Testing",
+        "SECC Testing",
+        "On Board Charger Testing",
+        "OBC Testing",
+        "V2G Testing",
+        "EV HIL Simulator",
+        "Electric Vehicle Test Bench",
+        "Powertrain Simulation"
+      ],
+      "synonyms": [
+        "evse testing",
+        "smart charging simulation",
+        "electric vehicle supply equipment tester",
+        "ccs2 chademo protocol tester",
+        "iso 15118 conformance"
+      ]
+    },
+    {
+      "id": "cellular_network_emulation",
+      "name": "MWT-200 Cellular Network Emulator",
+      "description": "Cellular network emulator, 5G NR and 4G LTE base station simulator, gNodeB eNodeB BTS emulator, UE modem protocol conformance and RF signaling testing, telecom network test equipment",
+      "keywords": [
+        "Cellular Network Emulator",
+        "Mobile Network Emulator",
+        "Base Station Emulator",
+        "gNodeB Simulator",
+        "eNodeB Simulator",
+        "LTE Network Simulator",
+        "5G Network Simulator",
+        "5G NR Testing",
+        "4G LTE Testing",
+        "UE Testing",
+        "Wireless Signaling Tester",
+        "Cellular Protocol Testing"
+      ],
+      "synonyms": [
+        "lte 5g network testing",
+        "ran emulator",
+        "core network emulator",
+        "mobile handset protocol tester"
+      ]
+    },
+    {
+      "id": "automotive_infotainment_telematics",
+      "name": "Automotive, Infotainment & Telematics Testing",
+      "description": "Automotive HIL test system, vehicle telematics TCU eCall validation, in-vehicle infotainment IVI head unit RF tuner DAB DRM digital broadcast receiver testing, ADAS and ECU validation",
+      "keywords": [
+        "Automotive Test System",
+        "Vehicle Telematics Testing",
+        "TCU Testing",
+        "In Vehicle Infotainment",
+        "IVI Testing",
+        "Head Unit Testing",
+        "Digital Radio Testing",
+        "Broadcast Receiver Testing",
+        "Automotive HIL Testing",
+        "ECU Testing",
+        "E Call Testing",
+        "RF Signal Generator"
+      ],
+      "synonyms": [
+        "dab drm receiver test",
+        "automotive infotainment test bench",
+        "connected vehicle validation",
+        "ecall emergency call tester"
+      ]
+    },
+    {
+      "id": "ate_pxi_labview",
+      "name": "Automated Test Equipment, PXI & LabVIEW/TestStand",
+      "description": "Automated test equipment ATE bench, NI PXI PXIe USRP vector signal transceiver, FPGA real-time hardware in the loop simulation, LabVIEW TestStand test sequence automation, end of line EOL production testing",
+      "keywords": [
+        "Automated Test Equipment",
+        "ATE System",
+        "PXI Test System",
+        "PXIe Test System",
+        "NI PXI",
+        "NI PXIe",
+        "NI USRP",
+        "Vector Signal Generator",
+        "Vector Signal Analyzer",
+        "Vector Signal Transceiver",
+        "HIL Test System",
+        "Hardware in Loop",
+        "TestStand Development",
+        "LabVIEW Development",
+        "EOL Testing"
+      ],
+      "synonyms": [
+        "national instruments pxi",
+        "real time hil test bench",
+        "end of line test bench",
+        "sdr usrp testbed"
+      ]
+    }
+  ]
+}

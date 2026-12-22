@@ -1,0 +1,36 @@
+{
+  "weights": {
+    "exact": 35,
+    "fuzzy": 15,
+    "semantic": 35,
+    "technical_context": 15
+  },
+  "classification_thresholds": {
+    "highly_relevant": 85,
+    "relevant": 70,
+    "potentially_relevant": 50
+  },
+  "min_excel_score": 50,
+  "fuzzy_threshold": 0.80,
+  "semantic_threshold": 0.55,
+  "semantic_model_name": "sentence-transformers/all-MiniLM-L6-v2",
+  "semantic_batch_size": 64,
+  "semantic_alone_cap": 45.0,
+  "negative_keywords": [
+    "housekeeping",
+    "catering",
+    "furniture",
+    "office chair",
+    "stationery",
+    "security guard",
+    "cleaning",
+    "janitorial",
+    "laundry",
+    "gardening",
+    "medical surgical",
+    "pharmaceutical",
+    "uniform",
+    "printing paper"
+  ],
+  "negative_penalty": 30.0
+}

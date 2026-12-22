@@ -1,0 +1,17 @@
+.env
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+*.db
+*.sqlite*
+logs/*
+!logs/.gitkeep
+reports/*
+!reports/.gitkeep
+!reports/*.xlsx
+reports/*.lock
+reports/.*.tmp*
+data/*
+!data/.gitkeep

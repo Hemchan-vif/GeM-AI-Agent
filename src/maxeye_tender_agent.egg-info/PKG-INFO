@@ -1,0 +1,24 @@
+Metadata-Version: 2.4
+Name: maxeye-tender-agent
+Version: 0.1.0
+Summary: Headless tender monitoring and intelligence for MaxEye Technologies
+Requires-Python: >=3.11
+Requires-Dist: requests<3,>=2.32
+Requires-Dist: beautifulsoup4<5,>=4.12
+Requires-Dist: pydantic<3,>=2.8
+Requires-Dist: pydantic-settings<3,>=2.4
+Requires-Dist: python-dateutil<3,>=2.9
+Requires-Dist: PyYAML<7,>=6
+Provides-Extra: documents
+Requires-Dist: PyMuPDF<2,>=1.24; extra == "documents"
+Requires-Dist: pdfplumber<1,>=0.11; extra == "documents"
+Provides-Extra: matching
+Requires-Dist: sentence-transformers<6,>=3; extra == "matching"
+Requires-Dist: scikit-learn<2,>=1.5; extra == "matching"
+Provides-Extra: excel
+Requires-Dist: openpyxl<4,>=3.1; extra == "excel"
+Provides-Extra: browser
+Requires-Dist: playwright<2,>=1.48; extra == "browser"
+Provides-Extra: dev
+Requires-Dist: pytest<9,>=8; extra == "dev"
+Requires-Dist: ruff<1,>=0.6; extra == "dev"
