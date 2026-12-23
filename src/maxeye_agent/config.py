@@ -48,7 +48,7 @@ class Settings(BaseSettings):
 
     # Logging & Scheduling Settings
     log_dir: str = "logs"
-    schedule_cron_ist: str = "0 */5 * * *"
+    schedule_cron_ist: str = "0 0,9,15 * * *"
 
     @property
     def effective_gem_search_url(self) -> str:

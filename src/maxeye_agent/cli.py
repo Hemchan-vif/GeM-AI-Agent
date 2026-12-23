@@ -119,7 +119,7 @@ def run_monitoring(
     temp_log_path = log_dir / "temp_collected_tenders.jsonl"
     analysis_log_path = log_dir / "ai_match_analysis.jsonl"
 
-    run_lock_path = _resolve_path("data/monitor_run.lock")
+    run_lock_path = temp_store.db_path.parent / "monitor_run.lock"
     try:
         with workbook_file_lock(run_lock_path, timeout_seconds=5.0):
             # Stage 1: Collect from GeM into temporary store + temporary log
