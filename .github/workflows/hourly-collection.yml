@@ -1,9 +1,9 @@
-name: GeM Tender Monitoring (3x Daily IST)
+name: GeM Tender Monitoring (10 AM & 3 PM IST)
 
 on:
   schedule:
-    # Runs at 00:00, 09:00, 15:00 Asia/Kolkata (UTC+05:30)
-    - cron: '30 3,9,18 * * *'
+    # Runs at 10:00 and 15:00 Asia/Kolkata (UTC+05:30)
+    - cron: '30 4,9 * * *'
   workflow_dispatch:
     inputs:
       action:
@@ -62,6 +62,7 @@ jobs:
         run: python -m maxeye_agent.cli --action "${{ inputs.action || 'monitor' }}"
       - name: Commit updated Excel workbook
         if: always()
+        shell: bash
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
