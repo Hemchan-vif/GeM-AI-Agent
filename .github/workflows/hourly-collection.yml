@@ -28,11 +28,6 @@ jobs:
     timeout-minutes: 300
     steps:
       - uses: actions/checkout@v6
-      - uses: actions/setup-python@v7
-        if: runner.environment != 'self-hosted'
-        with:
-          python-version: '3.11'
-          cache: pip
       - name: Cache Sentence Transformers model
         uses: actions/cache@v4
         with:
