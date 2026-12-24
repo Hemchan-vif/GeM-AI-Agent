@@ -60,8 +60,20 @@ jobs:
           SEMANTIC_SIMILARITY_THRESHOLD: ${{ vars.SEMANTIC_SIMILARITY_THRESHOLD || '0.58' }}
           GOOGLE_APPS_SCRIPT_URL: ${{ secrets.GOOGLE_APPS_SCRIPT_URL }}
         run: python -m maxeye_agent.cli --action "${{ inputs.action || 'monitor' }}"
-      - name: Commit updated Excel workbook
-        if: always()
+      - name: Commit updated Excel workbook (Windows)
+        if: always() && runner.os == 'Windows'
+        shell: powershell
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          if (Test-Path "reports/*.xlsx") { git add -f reports/*.xlsx }
+          git diff --cached --quiet
+          if ($LASTEXITCODE -ne 0) {
+            git commit -m "chore: update GeM tenders Excel workbook"
+            git push
+          }
+      - name: Commit updated Excel workbook (Linux/macOS)
+        if: always() && runner.os != 'Windows'
         shell: bash
         run: |
           git config user.name "github-actions[bot]"
