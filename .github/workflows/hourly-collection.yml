@@ -51,6 +51,7 @@ jobs:
           GEM_ENABLED: ${{ vars.GEM_ENABLED || 'true' }}
           GEM_SEARCH_URL: ${{ vars.GEM_SEARCH_URL || 'https://bidplus.gem.gov.in/all-bids' }}
           GEM_MAX_PAGES: ${{ vars.GEM_MAX_PAGES || '6000' }}
+          GEM_REQUEST_TIMEOUT_SECONDS: ${{ vars.GEM_REQUEST_TIMEOUT_SECONDS || '60' }}
           TIMEZONE: Asia/Kolkata
           EXCEL_WORKBOOK_PATH: ${{ vars.EXCEL_WORKBOOK_PATH || 'reports/MaxEye_GeM_Tenders.xlsx' }}
           EXCEL_WORKSHEET_NAME: ${{ vars.EXCEL_WORKSHEET_NAME || 'Bids' }}

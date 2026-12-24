@@ -14,7 +14,7 @@ class Settings(BaseSettings):
     # GeM Portal Settings
     gem_enabled: bool = False
     gem_search_url: str = "https://bidplus.gem.gov.in/all-bids"
-    gem_request_timeout_seconds: int = 30
+    gem_request_timeout_seconds: int = 60
     gem_max_pages: int = 5000
     gem_request_delay_seconds: float = 1.0
     gem_connection_retries: int = 3
