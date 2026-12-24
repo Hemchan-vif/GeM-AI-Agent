@@ -20,8 +20,8 @@ jobs:
 
       - name: Verify Python
         run: |
-          py --version
-          py -m pip --version
+          "C:\Program Files\Python311\python.exe" --version
+          "C:\Program Files\Python311\python.exe" -m pip --version
 
       - name: Verify Git
         run: |
