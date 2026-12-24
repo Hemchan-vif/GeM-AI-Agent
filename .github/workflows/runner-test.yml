@@ -8,6 +8,10 @@ jobs:
   test:
     runs-on: [self-hosted, Windows, X64]
 
+    defaults:
+      run:
+        shell: cmd
+
     steps:
       - name: Verify PC
         run: |
