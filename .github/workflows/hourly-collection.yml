@@ -68,7 +68,13 @@ jobs:
           git diff --cached --quiet
           if ($LASTEXITCODE -ne 0) {
             git commit -m "chore: update GeM tenders Excel workbook"
-            git push
+            git pull --rebase -X ours origin main
+            if ($LASTEXITCODE -ne 0) {
+              git checkout --ours reports/*.xlsx
+              git add -f reports/*.xlsx
+              git -c core.editor=true rebase --continue
+            }
+            git push origin HEAD:main
           }
       - name: Commit updated Excel workbook (Linux/macOS)
         if: always() && runner.os != 'Windows'
@@ -79,7 +85,12 @@ jobs:
           git add -f reports/*.xlsx || true
           if ! git diff --cached --quiet; then
             git commit -m "chore: update GeM tenders Excel workbook"
-            git push
+            git pull --rebase -X ours origin main || {
+              git checkout --ours reports/*.xlsx || true
+              git add -f reports/*.xlsx || true
+              GIT_EDITOR=true git rebase --continue
+            }
+            git push origin HEAD:main
           fi
       - name: Upload execution logs and workbook artifact
         if: always()
