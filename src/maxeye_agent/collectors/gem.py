@@ -278,7 +278,7 @@ class GeMCollector:
                         break
 
                     first_id_before = records[0].source_tender_id
-                    moved = self._go_next_page(page, first_id_before, retries=retries)
+                    moved = self._go_next_page(page, first_id_before, next_page_num=current_page + 1, retries=retries)
                     if moved == "end":
                         checkpoint.status = "completed"
                         break
@@ -394,7 +394,7 @@ class GeMCollector:
                 if self._wait_for_page_change(page, first_before):
                     return True
             first_before = self._first_bid_id(page)
-            moved = self._go_next_page(page, first_before, retries=2)
+            moved = self._go_next_page(page, first_before, next_page_num=0, retries=2)
             if moved != "moved":
                 return False
             current_el = page.locator("#light-pagination span.current:not(.prev):not(.next), .pagination span.current:not(.prev):not(.next)")
@@ -402,25 +402,57 @@ class GeMCollector:
                 return True
         return True
 
-    def _go_next_page(self, page, first_id_before: str, *, retries: int) -> str:
-        """Click Next and verify page content changed. Returns 'moved', 'end', or 'failed'."""
+    def _go_next_page(self, page, first_id_before: str, *, next_page_num: int = 0, retries: int = 3) -> str:
+        """Click Next (or direct page link) and verify page content changed. Returns 'moved', 'end', or 'failed'."""
+        disabled_next = page.locator("#light-pagination span.current.next, .pagination span.current.next")
         next_btn = page.locator("#light-pagination a.page-link.next, .pagination a.page-link.next")
-        if next_btn.count() == 0 or not next_btn.first.is_visible():
-            # Check if 'Next' is rendered as disabled span.current.next
-            disabled_next = page.locator("#light-pagination span.current.next, .pagination span.current.next")
+        direct_btn = (
+            page.locator(f'#light-pagination a.page-link[href="#page-{next_page_num}"], .pagination a.page-link[href="#page-{next_page_num}"]')
+            if next_page_num > 0
+            else None
+        )
+
+        if (next_btn.count() == 0 or not next_btn.first.is_visible()) and (
+            direct_btn is None or direct_btn.count() == 0 or not direct_btn.first.is_visible()
+        ):
             if disabled_next.count():
                 return "end"
-            return "failed"
+            # Wait briefly in case pagination bar is re-rendering after an AJAX load
+            page.wait_for_timeout(3000)
+            if disabled_next.count():
+                return "end"
+            if next_btn.count() == 0 and (direct_btn is None or direct_btn.count() == 0):
+                return "failed"
 
-        for attempt in range(1, retries + 1):
+        for attempt in range(1, max(3, retries) + 1):
             try:
-                next_btn.first.click()
-                if self._wait_for_page_change(page, first_id_before):
-                    return "moved"
+                # Prefer direct numbered page link on retry, or Next button on first attempt
+                target = None
+                if attempt > 1 and direct_btn is not None and direct_btn.count() and direct_btn.first.is_visible():
+                    target = direct_btn.first
+                elif next_btn.count() and next_btn.first.is_visible():
+                    target = next_btn.first
+                elif direct_btn is not None and direct_btn.count() and direct_btn.first.is_visible():
+                    target = direct_btn.first
+
+                if target is not None:
+                    target.scroll_into_view_if_needed(timeout=5000)
+                    target.click(timeout=15000)
+                    if self._wait_for_page_change(page, first_id_before, timeout_s=20.0):
+                        return "moved"
+
+                # Recovery: if AJAX stalled, try clicking Prev then Next or wait longer
+                if attempt >= 2:
+                    logger.info("Attempting pagination recovery for page %s (attempt %d)", next_page_num or "next", attempt)
+                    page.wait_for_timeout(5000)
+                    if next_btn.count():
+                        next_btn.first.click(timeout=15000, force=True)
+                        if self._wait_for_page_change(page, first_id_before, timeout_s=20.0):
+                            return "moved"
             except Exception as exc:
-                logger.warning("Next page click attempt %d/%d failed: %s", attempt, retries, exc)
-            if attempt < retries:
-                time.sleep(min(10.0, 1.5 ** attempt))
+                logger.warning("Next page click attempt %d/%d failed: %s", attempt, max(3, retries), exc)
+            if attempt < max(3, retries):
+                time.sleep(min(20.0, 3.0 * attempt))
         return "failed"
 
     @staticmethod

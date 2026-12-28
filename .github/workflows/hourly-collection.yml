@@ -28,6 +28,8 @@ jobs:
     timeout-minutes: 300
     steps:
       - uses: actions/checkout@v6
+        with:
+          clean: false
       - name: Cache Sentence Transformers model
         uses: actions/cache@v4
         with:
