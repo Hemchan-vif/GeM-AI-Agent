@@ -125,6 +125,8 @@ class GeMCollector:
             prior = self.temp_store.load_checkpoint() if resume else None
             if prior and prior.status in {"running", "partial", "failed"} and prior.listing_url == listing_url and prior.last_completed_page >= 1:
                 checkpoint = prior
+                checkpoint.pages_failed = 0
+                checkpoint.status = "running"
                 start_page = prior.last_completed_page + 1
                 logger.info(
                     "Resuming interrupted GeM crawl from page %d (previous run_id=%s, collected=%d)",
