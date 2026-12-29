@@ -1,7 +1,8 @@
-from datetime import datetime
+from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
 
 from maxeye_agent.cli import run_monitoring
+from maxeye_agent.collectors.gem import GeMCollector
 from maxeye_agent.config import Settings
 from maxeye_agent.excel_store import ExcelTenderStore
 from maxeye_agent.models import TenderRecord
@@ -75,3 +76,11 @@ def test_failed_crawl_does_not_corrupt_existing_excel(tmp_path, monkeypatch):
     assert exit_code == 1
     assert summary["execution_status"] == "failed"
     assert summary["total_records_in_excel"] == 1
+
+
+def test_checkpoint_resumes_only_on_same_day():
+    now_ist = datetime.now(IST)
+    yesterday_ist = now_ist - timedelta(days=1)
+    assert GeMCollector._is_same_day_checkpoint(now_ist.isoformat(), "Asia/Kolkata") is True
+    assert GeMCollector._is_same_day_checkpoint(yesterday_ist.isoformat(), "Asia/Kolkata") is False
+    assert GeMCollector._is_same_day_checkpoint("", "Asia/Kolkata") is False

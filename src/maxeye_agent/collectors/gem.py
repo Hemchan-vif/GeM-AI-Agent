@@ -123,18 +123,26 @@ class GeMCollector:
         checkpoint: CrawlCheckpoint | None = None
         if self.temp_store is not None:
             prior = self.temp_store.load_checkpoint() if resume else None
-            if prior and prior.status in {"running", "partial", "failed"} and prior.listing_url == listing_url and prior.last_completed_page >= 1:
+            if (
+                prior
+                and prior.status in {"running", "partial", "failed"}
+                and prior.listing_url == listing_url
+                and prior.last_completed_page >= 1
+                and self._is_same_day_checkpoint(prior.updated_at, self.settings.timezone)
+            ):
                 checkpoint = prior
                 checkpoint.pages_failed = 0
                 checkpoint.status = "running"
                 start_page = prior.last_completed_page + 1
                 logger.info(
-                    "Resuming interrupted GeM crawl from page %d (previous run_id=%s, collected=%d)",
+                    "Resuming same-day interrupted GeM crawl from page %d (previous run_id=%s, collected=%d)",
                     start_page,
                     prior.run_id,
                     self.temp_store.count(),
                 )
             else:
+                if prior and prior.last_completed_page >= 1:
+                    logger.info("Clearing prior-day or completed checkpoint (updated_at=%s); starting fresh from page 1", prior.updated_at)
                 self.temp_store.clear()
                 checkpoint = CrawlCheckpoint(run_id=run_id, listing_url=listing_url)
                 self.temp_store.save_checkpoint(checkpoint)
@@ -333,6 +341,19 @@ class GeMCollector:
                 self.metrics.status = "failed"
 
         return final_records
+
+    @staticmethod
+    def _is_same_day_checkpoint(updated_at: str, timezone: str = "Asia/Kolkata") -> bool:
+        if not updated_at:
+            return False
+        try:
+            tz = ZoneInfo(timezone)
+            ckpt_dt = datetime.fromisoformat(updated_at)
+            if ckpt_dt.tzinfo is None:
+                ckpt_dt = ckpt_dt.replace(tzinfo=tz)
+            return ckpt_dt.astimezone(tz).date() == datetime.now(tz).date()
+        except ValueError:
+            return False
 
     def _goto_with_retry(self, page, url: str, *, retries: int) -> bool:
         for attempt in range(1, retries + 1):
