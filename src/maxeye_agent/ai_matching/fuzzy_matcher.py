@@ -27,6 +27,7 @@ class FuzzyMatcher:
     def __init__(self, keyword_entries: list[tuple[str, str]], threshold: float = 0.80):
         self.threshold = threshold
         self._entries: list[tuple[str, str, str, list[str]]] = []
+        self._token_index: dict[str, list[int]] = {}
         seen: set[str] = set()
         for term, group in keyword_entries:
             exp = expand_abbreviations(normalize_text(term))
@@ -36,7 +37,10 @@ class FuzzyMatcher:
             if not domain_toks:
                 continue
             seen.add(exp)
+            idx = len(self._entries)
             self._entries.append((term.strip(), group, exp, domain_toks))
+            for tok in domain_toks:
+                self._token_index.setdefault(tok, []).append(idx)
 
     def match(self, title: str) -> FuzzyMatchHit:
         norm_title = normalize_text(title)
@@ -51,9 +55,20 @@ class FuzzyMatcher:
         best_term = ""
         best_group = ""
 
-        for orig_term, group, exp_kw, kw_domain_toks in self._entries:
-            if not self._has_domain_overlap(kw_domain_toks, title_domain_tokens):
-                continue
+        # Fast candidate pre-filter via exact token index; fall back to full scan only if needed
+        candidate_indices: set[int] = set()
+        for ttok in title_domain_tokens:
+            if ttok in self._token_index:
+                candidate_indices.update(self._token_index[ttok])
+
+        # Also check entries if a title token is a near-spelling of a keyword token (only when no exact token hit)
+        entries_to_check = (
+            [self._entries[i] for i in candidate_indices]
+            if candidate_indices
+            else [e for e in self._entries if self._has_domain_overlap(e[3], title_domain_tokens)]
+        )
+
+        for orig_term, group, exp_kw, _ in entries_to_check:
             # Combine token_set_ratio (phrase/order) and partial_ratio (handles typos inside longer titles)
             ts_score = fuzz.token_set_ratio(exp_kw, exp_title) / 100.0
             pr_score = fuzz.partial_ratio(exp_kw, exp_title) / 100.0

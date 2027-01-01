@@ -114,14 +114,36 @@ class MatchingPipeline:
         if not titles:
             return []
 
+        logger.info("Running Exact + RapidFuzz + Rule evaluation on %d titles...", len(titles))
         exact_hits = [self.exact_matcher.match(t) for t in titles]
         fuzzy_hits = [
             self.fuzzy_matcher.match(t) if not exact_hits[i].matched else None
             for i, t in enumerate(titles)
         ]
 
-        # Only run semantic inference on non-empty titles that weren't already exact-matched
-        sem_indices = [i for i, t in enumerate(titles) if (t or "").strip() and not exact_hits[i].matched]
+        from maxeye_agent.ai_matching.fuzzy_matcher import FuzzyMatchHit
+
+        rule_evals = [
+            self.rule_engine.evaluate(
+                t,
+                has_strong_positive=bool(exact_hits[i].matched or (fuzzy_hits[i] is not None and fuzzy_hits[i].matched)),
+            )
+            for i, t in enumerate(titles)
+        ]
+
+        # Only run Semantic AI on candidates that aren't already exact-matched and have technical/fuzzy signal
+        # (titles with 0 exact, 0 fuzzy, and 0 technical context are capped below min_excel_score anyway)
+        sem_indices = [
+            i
+            for i, t in enumerate(titles)
+            if (t or "").strip()
+            and not exact_hits[i].matched
+            and (
+                (fuzzy_hits[i] is not None and fuzzy_hits[i].matched)
+                or rule_evals[i].technical_score > 0.0
+            )
+        ]
+        logger.info("Semantic AI evaluating %d/%d candidate titles...", len(sem_indices), len(titles))
         sem_hits: list[SemanticMatchHit] = [SemanticMatchHit(matched=False) for _ in titles]
         if sem_indices:
             batch_results = self.semantic_matcher.match_batch([titles[i] for i in sem_indices])
@@ -129,15 +151,11 @@ class MatchingPipeline:
                 sem_hits[idx] = hit
 
         results: list[PipelineMatchResult] = []
-        for i, title in enumerate(titles):
+        for i in range(len(titles)):
             ex = exact_hits[i]
-            fz = fuzzy_hits[i]
-            if fz is None:
-                from maxeye_agent.ai_matching.fuzzy_matcher import FuzzyMatchHit
-                fz = FuzzyMatchHit(matched=False)
+            fz = fuzzy_hits[i] or FuzzyMatchHit(matched=False)
             sm = sem_hits[i]
-            has_pos = ex.matched or fz.matched
-            rules = self.rule_engine.evaluate(title, has_strong_positive=has_pos)
+            rules = rule_evals[i]
             scored = self.scoring_engine.score(ex, fz, sm, rules)
             results.append(
                 PipelineMatchResult(

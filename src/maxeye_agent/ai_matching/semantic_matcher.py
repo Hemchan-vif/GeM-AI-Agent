@@ -85,16 +85,22 @@ class SemanticMatcher:
                 uncached_texts.append(clean)
 
         if uncached_texts:
-            new_embs = self._model.encode(
-                uncached_texts,
-                batch_size=self.batch_size,
-                normalize_embeddings=True,
-                show_progress_bar=False,
-                convert_to_numpy=True,
-            )
-            new_embs = np.asarray(new_embs, dtype=np.float32)
-            for pos, orig_idx in enumerate(uncached_indices):
-                self._title_cache[titles[orig_idx].strip()] = new_embs[pos]
+            total_uncached = len(uncached_texts)
+            chunk_size = 1000
+            for start in range(0, total_uncached, chunk_size):
+                end = min(start + chunk_size, total_uncached)
+                chunk_embs = self._model.encode(
+                    uncached_texts[start:end],
+                    batch_size=self.batch_size,
+                    normalize_embeddings=True,
+                    show_progress_bar=False,
+                    convert_to_numpy=True,
+                )
+                chunk_embs = np.asarray(chunk_embs, dtype=np.float32)
+                for pos, orig_idx in enumerate(uncached_indices[start:end]):
+                    self._title_cache[titles[orig_idx].strip()] = chunk_embs[pos]
+                if total_uncached > chunk_size:
+                    logger.info("Semantic AI progress: %d/%d candidate titles encoded", end, total_uncached)
 
         # Build matrix only for non-empty titles
         valid_positions = [i for i, t in enumerate(titles) if (t or "").strip()]
