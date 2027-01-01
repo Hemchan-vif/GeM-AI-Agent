@@ -123,7 +123,15 @@ def run_monitoring(
     try:
         with workbook_file_lock(run_lock_path, timeout_seconds=5.0):
             # Stage 1: Collect from GeM into temporary store + temporary log
-            records = collector.collect(keywords, run_id=run_id, resume=resume)
+            records = []
+            try:
+                records = collector.collect(keywords, run_id=run_id, resume=resume)
+            except Exception as cexc:
+                logger.exception("GeM collector raised exception (%s); recovering saved temp records", type(cexc).__name__)
+                errors.append(f"collector: {type(cexc).__name__}: {cexc}")
+                records = temp_store.get_all_records()
+                if collector.metrics.status == "not_started":
+                    collector.metrics.status = "partial" if records else "failed"
             errors.extend(collector.metrics.error_details)
 
             with temp_log_path.open("w", encoding="utf-8") as tf:

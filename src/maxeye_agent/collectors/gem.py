@@ -152,6 +152,11 @@ class GeMCollector:
         max_pages_cap = max(1, self.settings.gem_max_pages)
         memory_records: dict[str, TenderRecord] = {}
         retries = max(1, self.settings.gem_connection_retries)
+        crawl_deadline = (
+            time.monotonic() + max(1, self.settings.gem_max_crawl_minutes) * 60
+            if self.settings.gem_max_crawl_minutes > 0
+            else None
+        )
 
         try:
             with sync_playwright() as playwright:
@@ -180,7 +185,7 @@ class GeMCollector:
                     checkpoint.status = "failed"
                     if self.temp_store:
                         self.temp_store.save_checkpoint(checkpoint)
-                    browser.close()
+                    self._safe_close_browser(browser)
                     return self.temp_store.get_all_records() if self.temp_store else []
 
                 # Wait for initial cards to render
@@ -194,7 +199,7 @@ class GeMCollector:
                         checkpoint.status = "failed"
                         if self.temp_store:
                             self.temp_store.save_checkpoint(checkpoint)
-                        browser.close()
+                        self._safe_close_browser(browser)
                         return self.temp_store.get_all_records() if self.temp_store else []
                     msg = "GeM listing cards did not render on initial page."
                     logger.warning(msg)
@@ -204,7 +209,7 @@ class GeMCollector:
                     checkpoint.status = "failed"
                     if self.temp_store:
                         self.temp_store.save_checkpoint(checkpoint)
-                    browser.close()
+                    self._safe_close_browser(browser)
                     return self.temp_store.get_all_records() if self.temp_store else []
 
                 discovered_pages = self._discover_total_pages(page)
@@ -229,11 +234,19 @@ class GeMCollector:
                         checkpoint.status = "partial"
                         if self.temp_store:
                             self.temp_store.save_checkpoint(checkpoint)
-                        browser.close()
+                        self._safe_close_browser(browser)
                         return self.temp_store.get_all_records() if self.temp_store else []
                     current_page = start_page
 
                 while current_page <= target_pages:
+                    if crawl_deadline is not None and time.monotonic() >= crawl_deadline:
+                        msg = f"Crawl time budget ({self.settings.gem_max_crawl_minutes}m) reached at page {current_page - 1}; proceeding to AI matching and Excel sync."
+                        logger.warning(msg)
+                        self.metrics.error_details.append(msg)
+                        checkpoint.status = "partial"
+                        if self.temp_store:
+                            self.temp_store.save_checkpoint(checkpoint)
+                        break
                     html = page.content()
                     if self._is_blocked(html):
                         msg = f"CAPTCHA or access block encountered at page {current_page}; stopping safely."
@@ -311,7 +324,7 @@ class GeMCollector:
                     checkpoint.status = "completed" if checkpoint.pages_failed == 0 else "partial"
                 if self.temp_store:
                     self.temp_store.save_checkpoint(checkpoint)
-                browser.close()
+                self._safe_close_browser(browser)
         except (PlaywrightError, PlaywrightTimeoutError, Exception) as exc:
             msg = f"Browser crawl interrupted ({type(exc).__name__}): {exc}"
             logger.exception(msg)
@@ -484,15 +497,25 @@ class GeMCollector:
         return el.inner_text().strip() if el.count() else ""
 
     @staticmethod
+    def _safe_close_browser(browser) -> None:
+        try:
+            browser.close()
+        except Exception:
+            pass
+
+    @staticmethod
     def _wait_for_page_change(page, previous_first_id: str, timeout_s: float = 12.0) -> bool:
         deadline = time.monotonic() + timeout_s
         while time.monotonic() < deadline:
             page.wait_for_timeout(300)
-            el = page.locator("div.card a.bid_no_hover").first
-            if el.count():
-                current_id = el.inner_text().strip()
-                if current_id and current_id != previous_first_id:
-                    return True
+            try:
+                el = page.locator("div.card a.bid_no_hover").first
+                if el.count():
+                    current_id = el.inner_text(timeout=3000).strip()
+                    if current_id and current_id != previous_first_id:
+                        return True
+            except Exception:
+                continue
         return False
 
     @classmethod

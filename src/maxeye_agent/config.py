@@ -16,6 +16,7 @@ class Settings(BaseSettings):
     gem_search_url: str = "https://bidplus.gem.gov.in/all-bids"
     gem_request_timeout_seconds: int = 60
     gem_max_pages: int = 5000
+    gem_max_crawl_minutes: int = 210
     gem_request_delay_seconds: float = 1.0
     gem_connection_retries: int = 3
     gem_browser_fallback: bool = True
